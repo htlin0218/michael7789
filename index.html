@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>自我特質檢測分析表 V6</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: #eef0f3;
+    min-height: 100vh;
+    padding: 30px 20px;
+    display: flex; justify-content: center;
+  }
+  .wrap { max-width: 1100px; width: 100%; }
+
+  /* 輸入區 */
+  .input-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .input-card h2 { font-size: 20px; margin-bottom: 18px; color: #222; }
+  .grid-input { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 9px 12px;
+    font-size: 15px; border: 1.5px solid #d8dadf; border-radius: 7px;
+    font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: #1d4ed8; }
+  .field.full { grid-column: 1 / -1; }
+  .btn-row { grid-column: 1 / -1; display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 11px;
+    background: #1d4ed8; color: #fff;
+    border: none; border-radius: 7px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: #1e40af; }
+  .btn.secondary { background: #6b7280; }
+  .btn.secondary:hover { background: #4b5563; }
+
+  /* 報表 */
+  .report { background: #fff; border: 2px solid #555; display: none; }
+  .report.show { display: block; }
+
+  .top-bar {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    background: #8db9a4;
+    border-bottom: 2px solid #555;
+  }
+  .name-box {
+    background: #eaf5ee;
+    padding: 12px 18px;
+    border-right: 2px solid #555;
+    display: flex; align-items: center;
+    font-size: 18px; font-weight: 700;
+  }
+  .name-box .label { color: #222; }
+  .name-box .value { color: #1d4ed8; margin-left: 6px; }
+  .title-box {
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .panels { display: grid; grid-template-columns: 1fr 1fr; }
+  .panel { border-right: 2px solid #555; border-bottom: 2px solid #555; position: relative; }
+  .panel:nth-child(2n) { border-right: none; }
+  .panel:nth-last-child(-n+2) { border-bottom: none; }
+
+  .panel-row { display: grid; grid-template-columns: 130px 1fr; border-bottom: 1px solid #888; }
+  .row-label {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px; font-weight: 600; color: #222;
+    border-right: 1px solid #888;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.4;
+  }
+  .row-content {
+    padding: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #1d4ed8; font-size: 16px; font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .row-content.secret { color: #e63946; font-weight: 700; }
+
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto;
+    gap: 4px;
+    align-items: center;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .date-row .num { color: #1d4ed8; font-weight: 700; text-align: center; border-left: 1px solid #ccc; padding: 8px 4px; }
+  .date-row .num:first-child { border-left: none; }
+  .date-row .u { color: #222; font-size: 13px; padding: 0 4px; }
+
+  .nine-wrap { grid-column: 1 / -1; display: grid; grid-template-columns: 130px 1fr; }
+  .nine-label {
+    padding: 10px;
+    text-align: center;
+    font-size: 13px; font-weight: 600; color: #222;
+    border-right: 1px solid #888;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.5;
+  }
+  .nine-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cell {
+    position: relative;
+    aspect-ratio: 1/1;
+    border-right: 1px solid #aaa;
+    border-bottom: 1px solid #aaa;
+    background: #fff;
+  }
+  .cell:nth-child(4n) { border-right: none; }
+  .cell:nth-last-child(-n+4) { border-bottom: none; }
+  .cell svg { width: 100%; height: 100%; display: block; }
+
+  /* 備註區（右下） */
+  .note-panel {
+    display: flex;
+    flex-direction: column;
+    background: #fffdf5;
+  }
+  .note-header {
+    padding: 10px 14px;
+    background: #fef3c7;
+    border-bottom: 1px solid #d4a74e;
+    font-size: 14px; font-weight: 700; color: #7a5a00;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .note-header .save-tip { font-size: 11px; font-weight: 500; color: #888; }
+  .note-textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 240px;
+    padding: 14px 16px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #333;
+    resize: none;
+    outline: none;
+  }
+  .note-textarea:focus { background: #fffef9; }
+
+  @media (max-width: 820px) {
+    .panels { grid-template-columns: 1fr; }
+    .panel { border-right: none !important; }
+    .top-bar { grid-template-columns: 1fr; }
+    .name-box { border-right: none; border-bottom: 2px solid #555; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="input-card">
+    <h2>🔮 自我特質檢測分析表 V6 — 含備註版</h2>
+    <div class="grid-input">
+      <div class="field full">
+        <label>姓名</label>
+        <input type="text" id="name" value="林旭騰">
+      </div>
+      <div class="field">
+        <label>國曆生日（西元）</label>
+        <input type="text" id="solar" value="1988/02/18">
+      </div>
+      <div class="field">
+        <label>農曆生日（西元）</label>
+        <input type="text" id="lunar" value="1988/01/02">
+      </div>
+      <div class="field full">
+        <label>身分證字號（可留空）</label>
+        <input type="text" id="idnum" value="">
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="generate()">🎯 產生分析表</button>
+        <button class="btn secondary" onclick="resetDefault()">↻ 還原預設值</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="report" id="report">
+    <div class="top-bar">
+      <div class="name-box">
+        <span class="label">姓名：</span><span class="value" id="out-name"></span>
+      </div>
+      <div class="title-box">自我特質檢測分析表</div>
+    </div>
+    <div class="panels">
+      <div class="panel" id="panel-solar"></div>
+      <div class="panel" id="panel-lunar"></div>
+      <div class="panel" id="panel-id"></div>
+      <div class="panel note-panel">
+        <div class="note-header">
+          <span>📝 備註</span>
+          <span class="save-tip" id="note-status">輸入即自動儲存</span>
+        </div>
+        <textarea id="note-area"
+          class="note-textarea"
+          placeholder="可在此輸入解析重點、客戶觀察、後續追蹤事項…&#10;&#10;內容會自動儲存於本機瀏覽器，下次開啟仍會保留。"></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== 預設值 ==========
+const DEFAULTS = {
+  name:  '林旭騰',
+  solar: '1988/02/18',
+  lunar: '1988/01/02',
+  idnum: ''
+};
+
+// ========== 工具函式 ==========
+function getDigits(str) {
+  return (str.match(/\d/g) || []).map(Number);
+}
+
+function reduceSteps(digits) {
+  if (digits.length === 0) return [];
+  let n = digits.reduce((a,b) => a+b, 0);
+  const steps = [n];
+  while (n >= 10) {
+    n = String(n).split('').reduce((a,b) => a+Number(b), 0);
+    steps.push(n);
+  }
+  return steps;
+}
+
+function getTriangleDigits(digits) {
+  const steps = reduceSteps(digits);
+  const result = [];
+  for (let i = 0; i < steps.length - 1; i++) {
+    String(steps[i]).split('').forEach(d => result.push(Number(d)));
+  }
+  return result;
+}
+
+// ========== 單格 SVG 繪製（V5 環狀均分演算法）==========
+function renderCell(num, circleCount, triCount, isSecret) {
+  if (num === null) return '';
+
+  const cx = 60, cy = 60;
+  const R_in_circle  = 22;
+  const R_in_tri     = 26;
+  const R_out        = 56;
+  const gap_circle   = R_out - R_in_circle;
+  const gap_tri      = R_out - R_in_tri;
+
+  let svg = `<svg viewBox="0 0 120 120">`;
+
+  svg += `<text x="${cx}" y="${cy}" text-anchor="middle"
+            dominant-baseline="central"
+            font-size="42" font-weight="800" fill="#222"
+            font-family="'Noto Sans TC', sans-serif">${num}</text>`;
+
+  if (circleCount > 0) {
+    for (let i = 1; i <= circleCount; i++) {
+      const r = R_in_circle + gap_circle * i / (circleCount + 1);
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}"
+                fill="none" stroke="#1d4ed8" stroke-width="2" opacity="0.9"/>`;
+    }
+  }
+
+  if (triCount > 0) {
+    for (let i = 1; i <= triCount; i++) {
+      const R = R_in_tri + gap_tri * i / (triCount + 1);
+      const p1x = cx;
+      const p1y = cy - R;
+      const p2x = cx + R * Math.sin(Math.PI * 2/3);
+      const p2y = cy - R * Math.cos(Math.PI * 2/3);
+      const p3x = cx + R * Math.sin(Math.PI * 4/3);
+      const p3y = cy - R * Math.cos(Math.PI * 4/3);
+      svg += `<polygon points="${p1x.toFixed(2)},${p1y.toFixed(2)} ${p2x.toFixed(2)},${p2y.toFixed(2)} ${p3x.toFixed(2)},${p3y.toFixed(2)}"
+                fill="none" stroke="#e63946" stroke-width="2" opacity="0.9"/>`;
+    }
+  }
+
+  if (isSecret) {
+    svg += `<rect x="3" y="3" width="114" height="114"
+              fill="none" stroke="#16a34a" stroke-width="6"/>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+// ========== 建立面板 ==========
+function buildPanel(panelEl, type, value, digits) {
+  if (digits.length === 0) {
+    let label = '';
+    if (type === 'solar') label = '國曆生日(西元)';
+    else if (type === 'lunar') label = '農曆生日(西元)';
+    else label = '身分證字號(數字)';
+
+    let cells = '';
+    [1,4,7,null, 2,5,8,null, 3,6,9,0].forEach(num => {
+      if (num === null) cells += `<div class="cell"></div>`;
+      else cells += `<div class="cell"><svg viewBox="0 0 120 120"><text x="60" y="60" text-anchor="middle" dominant-baseline="central" font-size="42" font-weight="800" fill="#222">${num}</text></svg></div>`;
+    });
+
+    panelEl.innerHTML = `
+      <div class="panel-row"><div class="row-label">${label}</div><div class="row-content"></div></div>
+      <div class="panel-row"><div class="row-label">秘數</div><div class="row-content"></div></div>
+      <div class="nine-wrap">
+        <div class="nine-label">成年後之人格特質<br>能量數表</div>
+        <div class="nine-grid">${cells}</div>
+      </div>`;
+    return;
+  }
+
+  const steps = reduceSteps(digits);
+  const secretExpr = steps.join('=');
+  const secretNum  = steps[steps.length - 1];
+
+  const circleCounter = {};
+  for (let i = 0; i <= 9; i++) circleCounter[i] = 0;
+  digits.forEach(d => circleCounter[d]++);
+
+  const triDigits = getTriangleDigits(digits);
+  const triCounter = {};
+  for (let i = 0; i <= 9; i++) triCounter[i] = 0;
+  triDigits.forEach(d => triCounter[d]++);
+
+  let topRow = '';
+  if (type === 'solar' || type === 'lunar') {
+    const label = type === 'solar' ? '國曆生日(西元)' : '農曆生日(西元)';
+    const m = value.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    const y = m ? m[1] : '', mo = m ? m[2] : '', d = m ? m[3] : '';
+    topRow = `
+      <div class="panel-row">
+        <div class="row-label">${label}</div>
+        <div class="row-content" style="padding:0">
+          <div class="date-row">
+            <div class="num">${y}</div><div class="u">年</div>
+            <div class="num">${mo}</div><div class="u">月</div>
+            <div class="num">${d}</div><div class="u">日</div>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    topRow = `
+      <div class="panel-row">
+        <div class="row-label">身分證字號(數字)</div>
+        <div class="row-content">${digits.join('')}</div>
+      </div>`;
+  }
+
+  const secretRow = `
+    <div class="panel-row">
+      <div class="row-label">秘數</div>
+      <div class="row-content secret">${secretExpr}</div>
+    </div>`;
+
+  const layout = [1,4,7,null, 2,5,8,null, 3,6,9,0];
+  let cells = '';
+  layout.forEach(num => {
+    if (num === null) {
+      cells += `<div class="cell"></div>`;
+    } else {
+      const isSecret = (num === secretNum);
+      cells += `<div class="cell">${renderCell(num, circleCounter[num], triCounter[num], isSecret)}</div>`;
+    }
+  });
+
+  const nineRow = `
+    <div class="nine-wrap">
+      <div class="nine-label">成年後之人格特質<br>能量數表</div>
+      <div class="nine-grid">${cells}</div>
+    </div>`;
+
+  panelEl.innerHTML = topRow + secretRow + nineRow;
+}
+
+// ========== 主函式 ==========
+function generate() {
+  const name  = document.getElementById('name').value.trim() || '—';
+  const solar = document.getElementById('solar').value.trim();
+  const lunar = document.getElementById('lunar').value.trim();
+  const idnum = document.getElementById('idnum').value.trim();
+
+  document.getElementById('out-name').textContent = name;
+
+  buildPanel(document.getElementById('panel-solar'), 'solar', solar, getDigits(solar));
+  buildPanel(document.getElementById('panel-lunar'), 'lunar', lunar, getDigits(lunar));
+  buildPanel(document.getElementById('panel-id'),    'id',    idnum, getDigits(idnum));
+
+  document.getElementById('report').classList.add('show');
+}
+
+// 還原預設值
+function resetDefault() {
+  document.getElementById('name').value  = DEFAULTS.name;
+  document.getElementById('solar').value = DEFAULTS.solar;
+  document.getElementById('lunar').value = DEFAULTS.lunar;
+  document.getElementById('idnum').value = DEFAULTS.idnum;
+  generate();
+}
+
+// ========== 備註自動儲存 ==========
+const NOTE_KEY = 'numerology_v6_note';
+function initNote() {
+  const ta = document.getElementById('note-area');
+  const status = document.getElementById('note-status');
+
+  // 載入舊內容
+  const saved = localStorage.getItem(NOTE_KEY);
+  if (saved !== null) ta.value = saved;
+
+  // 監聽輸入：自動儲存
+  let timer;
+  ta.addEventListener('input', () => {
+    clearTimeout(timer);
+    status.textContent = '儲存中…';
+    status.style.color = '#d97706';
+    timer = setTimeout(() => {
+      localStorage.setItem(NOTE_KEY, ta.value);
+      status.textContent = '✓ 已儲存';
+      status.style.color = '#16a34a';
+      setTimeout(() => {
+        status.textContent = '輸入即自動儲存';
+        status.style.color = '#888';
+      }, 1500);
+    }, 400);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  generate();
+  initNote();
+});
+</script>
+
+</body>
+</html>
